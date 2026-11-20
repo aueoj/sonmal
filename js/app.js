@@ -9,22 +9,22 @@
  *     손이 보이는 동안 따라한 것으로 보아 단어를 읽어 준다
  */
 
-import { toFingerspell, composeFromJamo } from './hangul.js?v=202611201317';
-import { getPose } from './jamoData.js?v=202611201317';
-import { jamoArt, wordArt, wordFilm, wordFrameCount, WORD_POSE_FILES } from './illustrations.js?v=202611201317';
-import { describe } from './poseFeatures.js?v=202611201317';
-import { scoreHands, detectLateralShift, MOTION_WINDOW_MS, SHIFT_MIN } from './matcher.js?v=202611201317';
-import { Tracker } from './tracker.js?v=202611201317';
-import { createListener, speak, support, hasKoreanVoice } from './speech.js?v=202611201317';
-import { planUtterance, SOURCES, WORD_SIGNS } from './words.js?v=202611201317';
-import { PHRASE_GROUPS, phrasePlan } from './phrases.js?v=202611201317';
-import { groupByIdea } from './lessons.js?v=202611201317';
-import { loadProgress, markLearned, stageOf } from './progress.js?v=202611201317';
-import { createReader } from './reader.js?v=202611201317';
-import { createSignReader, readableSigns, stepWord, checksOf, HOLD_MS as WORD_HOLD_MS } from './signReader.js?v=202611201317';
-import { diagnose } from './diagnose.js?v=202611201317';
-import { animate, stagger } from './vendor/anime.js?v=202611201317';
-import { track } from './track.js?v=202611201317';
+import { toFingerspell, composeFromJamo } from './hangul.js?v=202611201327';
+import { getPose } from './jamoData.js?v=202611201327';
+import { jamoArt, wordArt, wordFilm, wordFrameCount, WORD_POSE_FILES } from './illustrations.js?v=202611201327';
+import { describe } from './poseFeatures.js?v=202611201327';
+import { scoreHands, detectLateralShift, MOTION_WINDOW_MS, SHIFT_MIN } from './matcher.js?v=202611201327';
+import { Tracker } from './tracker.js?v=202611201327';
+import { createListener, speak, support, hasKoreanVoice } from './speech.js?v=202611201327';
+import { planUtterance, SOURCES, WORD_SIGNS } from './words.js?v=202611201327';
+import { PHRASE_GROUPS, phrasePlan } from './phrases.js?v=202611201327';
+import { groupByIdea } from './lessons.js?v=202611201327';
+import { loadProgress, markLearned, stageOf } from './progress.js?v=202611201327';
+import { createReader } from './reader.js?v=202611201327';
+import { createSignReader, readableSigns, stepWord, checksOf, HOLD_MS as WORD_HOLD_MS } from './signReader.js?v=202611201327';
+import { diagnose } from './diagnose.js?v=202611201327';
+import { animate, stagger } from './vendor/anime.js?v=202611201327';
+import { track } from './track.js?v=202611201327';
 
 const $ = id => document.getElementById(id);
 /* 움직임을 줄여 달라고 한 사용자에게는 anime.js 효과를 전부 건너뛴다 */

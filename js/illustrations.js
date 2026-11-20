@@ -1,12 +1,15 @@
 // 각 파일에는 글자 없는 동작 한 장만 담는다. 도표 전체를 표시하지 않는다.
-import { WORD_FRAMES } from './wordArt.js?v=202611201317';
-const STEP_BASE = new URL('../assets/word-steps/', import.meta.url).href;
+import { WORD_FRAMES } from './wordArt.js?v=202611201327';
+// 그림 주소는 페이지 주소 기준으로 푼다. 묶은 app.min.js 는 사이트 맨 위에 있어서 import.meta.url 기준 '../assets'가
+// GitHub Pages(/sonmal/)에서는 /assets 로 빠져 404 였다. node 점검에는 document 가 없으니 그때만 파일 기준
+const ASSETS = typeof document !== 'undefined' ? new URL('assets/', document.baseURI) : new URL('../assets/', import.meta.url);
+const STEP_BASE = new URL('word-steps/', ASSETS).href;
 const POSES = WORD_FRAMES;
-const SHEET_BASE = new URL('../assets/sheets/', import.meta.url).href;
+const SHEET_BASE = new URL('sheets/', ASSETS).href;
 const JAMO_BOXES = {"ㄱ": [91, 31, 122, 144], "ㄴ": [285, 42, 146, 123], "ㄷ": [489, 51, 149, 110], "ㄹ": [699, 54, 152, 107], "ㅁ": [939, 43, 92, 133], "ㅂ": [1147, 26, 90, 151], "ㅅ": [1338, 31, 109, 140], "ㅇ": [91, 243, 107, 143], "ㅈ": [300, 247, 123, 132], "ㅊ": [506, 246, 124, 136], "ㅋ": [712, 246, 121, 134], "ㅌ": [904, 267, 151, 104], "ㅍ": [1134, 252, 97, 131], "ㅎ": [1332, 251, 120, 127], "ㅏ": [95, 444, 84, 131], "ㅐ": [312, 443, 84, 132], "ㅑ": [520, 444, 82, 131], "ㅒ": [723, 441, 84, 134], "ㅓ": [900, 469, 148, 86], "ㅔ": [1112, 469, 144, 86], "ㅕ": [1320, 469, 155, 86], "ㅖ": [64, 665, 154, 84], "ㅗ": [307, 637, 97, 130], "ㅛ": [515, 633, 94, 135], "ㅜ": [718, 636, 94, 126], "ㅠ": [930, 636, 91, 131], "ㅡ": [1114, 658, 137, 92], "ㅣ": [1352, 645, 86, 122], "ㅘ": [49, 831, 166, 125], "ㅚ": [301, 834, 91, 121], "ㅙ": [474, 833, 163, 123], "ㅝ": [680, 832, 195, 117], "ㅞ": [1086, 828, 208, 128], "ㅟ": [922, 828, 112, 128], "ㅢ": [1335, 850, 130, 89], "ㄲ": [52, 64, 282, 209], "ㄸ": [394, 107, 368, 125], "ㅃ": [824, 49, 274, 210], "ㅆ": [1179, 51, 326, 208], "ㅉ": [33, 417, 373, 128]};
 const DOUBLE_BASE = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 const JAMO_FILES = { 'ㄹ': 'rieul.png', 'ㅊ': 'chieut.png' };
-const JAMO_BASE = new URL('../assets/jamo/', import.meta.url).href;
+const JAMO_BASE = new URL('jamo/', ASSETS).href;
 let clipSequence = 0;
 export function jamoArt(jamo) {
   const base = DOUBLE_BASE[jamo];
