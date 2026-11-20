@@ -9,21 +9,22 @@
  *     손이 보이는 동안 따라한 것으로 보아 단어를 읽어 준다
  */
 
-import { toFingerspell, composeFromJamo } from './hangul.js?v=202611131538';
-import { getPose } from './jamoData.js?v=202611131538';
-import { jamoArt, wordArt, wordFilm, wordFrameCount, WORD_POSE_FILES } from './illustrations.js?v=202611131538';
-import { describe } from './poseFeatures.js?v=202611131538';
-import { scoreHands, detectLateralShift, MOTION_WINDOW_MS, SHIFT_MIN } from './matcher.js?v=202611131538';
-import { Tracker } from './tracker.js?v=202611131538';
-import { createListener, speak, support, hasKoreanVoice } from './speech.js?v=202611131538';
-import { planUtterance, SOURCES, WORD_SIGNS } from './words.js?v=202611131538';
-import { PHRASE_GROUPS, phrasePlan } from './phrases.js?v=202611131538';
-import { groupByIdea } from './lessons.js?v=202611131538';
-import { loadProgress, markLearned, stageOf } from './progress.js?v=202611131538';
-import { createReader } from './reader.js?v=202611131538';
-import { createSignReader, readableSigns, stepWord, checksOf, HOLD_MS as WORD_HOLD_MS } from './signReader.js?v=202611131538';
-import { diagnose } from './diagnose.js?v=202611131538';
-import { animate, stagger } from './vendor/anime.js?v=202611131538';
+import { toFingerspell, composeFromJamo } from './hangul.js?v=202611201317';
+import { getPose } from './jamoData.js?v=202611201317';
+import { jamoArt, wordArt, wordFilm, wordFrameCount, WORD_POSE_FILES } from './illustrations.js?v=202611201317';
+import { describe } from './poseFeatures.js?v=202611201317';
+import { scoreHands, detectLateralShift, MOTION_WINDOW_MS, SHIFT_MIN } from './matcher.js?v=202611201317';
+import { Tracker } from './tracker.js?v=202611201317';
+import { createListener, speak, support, hasKoreanVoice } from './speech.js?v=202611201317';
+import { planUtterance, SOURCES, WORD_SIGNS } from './words.js?v=202611201317';
+import { PHRASE_GROUPS, phrasePlan } from './phrases.js?v=202611201317';
+import { groupByIdea } from './lessons.js?v=202611201317';
+import { loadProgress, markLearned, stageOf } from './progress.js?v=202611201317';
+import { createReader } from './reader.js?v=202611201317';
+import { createSignReader, readableSigns, stepWord, checksOf, HOLD_MS as WORD_HOLD_MS } from './signReader.js?v=202611201317';
+import { diagnose } from './diagnose.js?v=202611201317';
+import { animate, stagger } from './vendor/anime.js?v=202611201317';
+import { track } from './track.js?v=202611201317';
 
 const $ = id => document.getElementById(id);
 /* 움직임을 줄여 달라고 한 사용자에게는 anime.js 효과를 전부 건너뛴다 */
@@ -369,6 +370,7 @@ function completeWord(u) {
   state.got.push(u.jamo);
   // 둘러보기(합성 손)는 사람이 한 것이 아니니 익힌 것으로 적지 않는다
   if (u.sign && !MOCK) {
+    track('word_done', { kind: 'sign', recall: state.recall });   // 어떤 낱말인지는 보내지 않는다
     markLearned(u.sign.word, { recalled: state.recall });
     if (state.recall) el.step.textContent = '그림 없이 해냈어요';
     renderPicker();
@@ -397,6 +399,8 @@ function speakFinishedPart() {
   state.spokenPart = last.partIndex;
 
   const part = done.filter(u => u.partIndex === last.partIndex);
+  // 지문자로 푼 어절 하나를 마쳤다. 낱말은 completeWord 가 센다. 무슨 글자였는지는 보내지 않는다
+  if (part[0]?.role !== 'word' && !MOCK) track('word_done', { kind: 'jamo', recall: false });
   const text = part[0]?.role === 'word'
     ? part[0].jamo
     : (part[0]?.said ?? composeFromJamo(part.map(u => u.jamo)));
@@ -411,6 +415,7 @@ function finish() {
      뒤에 오도록 이 틱이 끝난 다음 줄을 세운다. 한 어절이면 방금 읽었으니 되풀이하지 않는다. */
   const parts = new Set(state.seq.filter(u => u.partIndex !== undefined).map(u => u.partIndex));
   if (parts.size > 1 && state.sentence) setTimeout(() => say(state.sentence, { queue: true }), 0);
+  if (!MOCK) track('utterance_done', { words: parts.size });
   el.guide.dataset.state = 'hit';
   setFill(1);
   el.step.textContent = '좋아요. 다시 해 볼까요';
@@ -629,6 +634,7 @@ async function startCamera({ demo } = {}) {
     if (state.tracker !== tracker) return;   // 여는 사이에 끄거나 다른 것으로 켰다
     state.live = true;
     el.camera.classList.add('live');
+    track('camera_on', { demo: !!tracker.mock });
     resetCamButtons();
     paintCamState();
     const cur = state.seq[state.at];
@@ -666,6 +672,7 @@ function clearOverlay() {
 /* 카메라 끄기. 영상과 손 인식을 멈추고 처음의 '카메라 켜기' 화면으로 돌아간다 */
 function stopCamera() {
   const wasDemo = !!state.tracker?.mock;
+  track('camera_off', { demo: wasDemo });
   state.tracker?.stop();
   state.tracker = null;
   state.live = false; state.paused = false;
@@ -714,6 +721,7 @@ async function resumeCamera() {
 
 /* 켜다 막혔을 때도, 쓰는 중에 끊겼을 때도(tracker 의 onLost) 같은 진단을 보인다 */
 async function cameraFailed(err) {
+  track('camera_failed', { reason: err?.name || 'unknown' });   // 오류 이름만. 오류 글은 보내지 않는다
   state.tracker?.stop(); state.tracker = null;
   state.live = false; state.paused = false;
   el.camera.classList.remove('live');
@@ -748,6 +756,7 @@ function startListening() {
   el.typed.value = '';
   el.typed.placeholder = '듣고 있습니다';
   state.listener.start();
+  track('listen_start');
 }
 /* 음성 인식 오류마다 입력칸에 남길 안내. 다시 말하기를 누르거나 입력하기 전까지 남는다 */
 const LISTEN_ERROR = {
@@ -773,7 +782,9 @@ function setHand(hand) {
 }
 
 /** 말하기, 입력, 말 고르기가 모두 이리로 온다. 자유 모드에서 고르면 연습 모드로 넘어가 그 말을 연습한다. */
-function sayAndPractice(text) {
+function sayAndPractice(text, source) {
+  // 무엇을 골랐는지는 보내지 않는다. 어디서 골랐는지와 어절 수만 센다
+  track('practice_pick', { source, words: String(text ?? '').trim().split(/\s+/).filter(Boolean).length });
   if (state.mode !== 'practice') setMode('practice', { restart: false });
   setUtterance(text);
 }
@@ -826,6 +837,7 @@ function setReadKind(kind) {
 
 function setMode(mode, { restart = true } = {}) {
   if (mode === state.mode && document.body.dataset.mode) return;
+  if (document.body.dataset.mode) track('mode_switch', { to: mode });
   state.mode = mode;
   document.body.dataset.mode = mode;
   el.modePractice.setAttribute('aria-checked', String(mode === 'practice'));
@@ -893,7 +905,7 @@ function init() {
       const label = document.createElement('strong'); label.textContent = text;
       const sequence = document.createElement('span'); sequence.textContent = plan.parts.map(p => p.sign.word).join(' → ');
       button.append(label, sequence);
-      button.addEventListener('click', () => { $('phrases').close(); sayAndPractice(text); });
+      button.addEventListener('click', () => { $('phrases').close(); sayAndPractice(text, 'phrase'); });
       section.append(button);
     }
     phraseList.append(section);
@@ -907,7 +919,7 @@ function init() {
         : FREE_IDLE.jamo);
       setText(el.seen, jamos.length ? `받아 적음 ${jamos.join(' ')}` : '');
     },
-    onSentence: text => { addFree(text); say(text); }
+    onSentence: text => { addFree(text); say(text); if (!MOCK) track('free_read', { kind: 'jamo', unsure: false }); }
   });
   state.signReader = createSignReader({
     signs: WORD_SIGNS,
@@ -919,6 +931,7 @@ function init() {
       showFreeArt(word);
       addFree(word);
       say(word);
+      if (!MOCK) track('free_read', { kind: 'sign', unsure: false });   // 읽은 낱말은 보내지 않는다
     },
     onAmbiguous: words => {
       if (state.mode !== 'free') return;
@@ -926,6 +939,7 @@ function init() {
       el.step.textContent = '손모양과 높이가 같은 낱말이라 하나로 고르지 못해 소리는 내지 않았습니다';
       showFreeArt(null);
       addFree(words.join('/'), { unsure: true });
+      if (!MOCK) track('free_read', { kind: 'sign', unsure: true });
     },
     onTick: ({ hands, busy }) => {
       if (state.mode !== 'free') return;
@@ -941,13 +955,14 @@ function init() {
   document.body.dataset.mode = 'practice';
   for (const g of document.querySelectorAll('[role="radiogroup"]')) wireRadioGroup(g);
 
-  el.handRight.addEventListener('click', () => setHand('right'));
-  el.handLeft.addEventListener('click', () => setHand('left'));
+  const pickHand = hand => { if (hand !== state.hand) track('hand_set', { hand }); setHand(hand); };
+  el.handRight.addEventListener('click', () => pickHand('right'));
+  el.handLeft.addEventListener('click', () => pickHand('left'));
 
   if (support.listen) {
     state.listener = createListener({
       onInterim: t => { el.typed.value = t; },      // 들은 말은 입력칸에 그대로 보여 준다
-      onResult: t => sayAndPractice(t),
+      onResult: t => sayAndPractice(t, 'spoken'),
       onEnd: stopListening,
       onError: code => {
         stopListening(); el.typed.value = '';
@@ -979,7 +994,7 @@ function init() {
   el.sayForm.addEventListener('submit', e => {
     e.preventDefault();
     const v = el.typed.value.trim();
-    if (v) sayAndPractice(v);
+    if (v) sayAndPractice(v, 'typed');
   });
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); startListening(); }
@@ -1001,6 +1016,9 @@ function init() {
     <p>이 페이지가 접속하는 곳은 글꼴(fonts.googleapis.com, fonts.gstatic.com), 손 인식 코드(cdn.jsdelivr.net),
        손과 얼굴 모델 파일(storage.googleapis.com)이고 모두 내려받기만 합니다. 이때 접속 IP가 그 업체에
        전달될 수 있습니다. vercel.app 주소로 열었을 때는 방문 수를 세는 Vercel Web Analytics도 불러옵니다(쿠키 없음).
+       어떤 기능을 얼마나 쓰는지 세려고 사용 기록 분석(PostHog, 미국: us.i.posthog.com, us-assets.i.posthog.com)도 씁니다.
+       브라우저마다 무작위 번호 하나로 구분하고 누른 기능의 종류와 횟수만 보냅니다. 말하거나 입력한 문장,
+       지문자로 푼 글자, 읽은 낱말, 영상, 손 좌표는 보내지 않습니다.
        그 밖의 주소로는 접속하지 못하도록 페이지에 못을 박아 두었습니다.
        자세한 내용은 <a href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a>에 있습니다.</p>
     <p>문장을 말하면 낱말마다 사전 수어를 찾고, 없는 낱말은 조사와 어미를 뗀 뒤 지문자로 풉니다.
@@ -1027,7 +1045,7 @@ function init() {
     const b = e.target.closest('[data-say]');
     if (!b) return;
     setRef(false);
-    sayAndPractice(b.dataset.say);
+    sayAndPractice(b.dataset.say, 'picker');
   });
   $('open-phrases').addEventListener('click', () => { setRef(false); $('phrases').showModal(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !el.ref.hidden) { setRef(false); el.refToggle.focus(); } });
