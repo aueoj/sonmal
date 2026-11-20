@@ -1,8 +1,10 @@
 /* landing.js — 소개 페이지의 움직임. 첫 화면 데모와 스크롤 등장, 둘 다 anime.js로 한다.
    데모는 앱과 같은 지문자 그림(jamoArt)을 쓴다. 소리는 내지 않는다. */
 
-import { animate, stagger } from './vendor/anime.js?v=202611131538';
-import { jamoArt } from './illustrations.js?v=202611131538';
+import { animate, stagger } from './vendor/anime.js?v=202611201256';
+import { jamoArt } from './illustrations.js?v=202611201256';
+// 사용 기록 분석. 불러오기만 하면 앱과 같은 설정으로 페이지뷰와 버튼 클릭을 센다. 판 번호가 붙도록 from 꼴로 쓴다
+import {} from './track.js?v=202611201256';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);

@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 앱과 같은 울타리. 글꼴, 그림 말고는 어디에도 접속하지 않는다 -->
+<!-- 앱과 같은 울타리. 글꼴, 그림, 사용 기록 분석(PostHog, js/track.js) 말고는 어디에도 접속하지 않는다 -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'self' 'unsafe-inline';
+  script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   font-src https://fonts.gstatic.com;
   img-src 'self' data:;
-  connect-src 'self';
+  connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com;
   form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>손말 | 말한 문장을 손으로 따라 하는 수어 연습</title>
@@ -167,8 +167,9 @@
       <div class="prose" data-reveal>
         <p>카메라 영상과 손, 얼굴 위치는 지금 쓰시는 브라우저 안에서만 처리합니다. 녹화하거나 저장하거나 전송하지 않으며 회원 가입도 필요하지 않습니다.</p>
         <p>방문자 수를 세려고 Vercel Web Analytics를 씁니다. 쿠키를 쓰지 않고 이름이나 연락처처럼 누구인지 알 수 있는 정보는 모으지 않습니다.</p>
+        <p>어떤 기능을 얼마나 쓰는지 세려고 사용 기록 분석(PostHog, 미국)도 씁니다. 브라우저마다 무작위 번호 하나로 구분하고 누른 기능의 종류와 횟수만 보냅니다. 말하거나 입력한 문장, 지문자로 푼 글자, 읽은 낱말, 영상과 손 위치는 보내지 않습니다.</p>
         <p>음성은 다릅니다. ‘말하기’를 누르면 브라우저가 마이크 소리를 제조사의 음성 인식 서버로 보냅니다(크롬은 구글, 사파리는 애플). 소리를 보내고 싶지 않으시면 문장을 직접 입력해 주세요.</p>
-        <p>방문 수 집계 외에 앱이 접속하는 곳은 글꼴(구글), 손 인식 코드(jsDelivr), 손과 얼굴 모델 파일(구글)입니다. 이곳에서는 내려받기만 하며 이때 접속 IP가 그 업체에 전달될 수 있습니다. 자세한 내용은 <a href="privacy.html">개인정보 안내</a>에 적어 두었습니다.</p>
+        <p>방문 수 집계와 사용 기록 분석 외에 앱이 접속하는 곳은 글꼴(구글), 손 인식 코드(jsDelivr), 손과 얼굴 모델 파일(구글)입니다. 이곳에서는 내려받기만 하며 이때 접속 IP가 그 업체에 전달될 수 있습니다. 자세한 내용은 <a href="privacy.html">개인정보 안내</a>에 적어 두었습니다.</p>
       </div>
     </div>
   </section>

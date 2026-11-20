@@ -2,12 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 소개 페이지와 같은 울타리. 스크립트는 하나도 없고 글꼴 말고는 어디에도 접속하지 않는다 -->
+<!-- 소개 페이지와 같은 울타리. 스크립트는 사용 기록 분석(js/track.js) 하나뿐이고 글꼴과 PostHog 말고는 어디에도 접속하지 않는다 -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
+  script-src 'self' https://us-assets.i.posthog.com;
   style-src 'self' https://fonts.googleapis.com;
   font-src https://fonts.gstatic.com;
   img-src 'self' data:;
+  connect-src https://us.i.posthog.com https://us-assets.i.posthog.com;
   form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>개인정보 안내 | 손말</title>
@@ -36,7 +38,7 @@
   <header class="doc-head">
     <h1 id="title">개인정보 안내</h1>
     <dl class="doc-meta">
-      <dt>시행일</dt><dd>2026년 11월 10일</dd>
+      <dt>시행일</dt><dd>2026년 11월 20일</dd>
       <dt>운영자</dt><dd>aueoj</dd>
       <dt>연락처</dt><dd><a href="mailto:yoonseul_ha@naver.com">yoonseul_ha@naver.com</a></dd>
     </dl>
@@ -46,8 +48,9 @@
     <h2 id="summary-title">한눈에 보기</h2>
     <ul class="points">
       <li>손말은 가입이 없습니다.</li>
-      <li>방문 통계를 맡긴 Vercel 말고는 운영자가 개인정보를 받거나 저장하지 않습니다.</li>
+      <li>방문 통계를 맡긴 Vercel과 사용 기록 분석을 맡긴 PostHog 말고는 운영자가 개인정보를 받거나 저장하지 않습니다.</li>
       <li>카메라 영상은 기기 밖으로 나가지 않습니다.</li>
+      <li>말하거나 입력한 문장, 지문자로 푼 글자, 자유 모드에서 읽은 낱말은 어디로도 보내지 않습니다.</li>
     </ul>
     <p>다만 브라우저가 다른 업체에 접속하는 일이 있어 무엇이 어디로 가는지 적어 둡니다.</p>
   </section>
@@ -67,7 +70,7 @@
 
   <section class="part" aria-labelledby="info">
     <h2 id="info">처리하는 정보와 목적</h2>
-    <p>회원 가입과 로그인이 없고 이름, 연락처, 영상, 음성을 운영자 서버로 받지 않습니다. 방문 통계 위탁 말고는 운영자 서버에 개인정보를 저장하지 않습니다. 연습 기능이 돌아가도록 아래 정보를 처리합니다.</p>
+    <p>회원 가입과 로그인이 없고 이름, 연락처, 영상, 음성을 운영자 서버로 받지 않습니다. 방문 통계와 사용 기록 분석 위탁 말고는 운영자 서버에 개인정보를 저장하지 않습니다. 연습 기능이 돌아가도록 아래 정보를 처리합니다.</p>
     <h3>카메라 영상</h3>
     <p>손모양을 알아보는 데 씁니다. 지금 쓰시는 브라우저 안에서만 처리하고 녹화하거나 저장하거나 전송하지 않습니다.</p>
     <h3>손과 얼굴 위치</h3>
@@ -78,10 +81,15 @@
     <p>브라우저의 음성 합성 기능으로 만듭니다. 크롬의 Google 목소리처럼 읽을 글자를 제조사 서버로 보내 소리를 만드는 목소리도 있습니다.</p>
     <h3>기기에 남기는 값</h3>
     <p>어느 손으로 연습하는지(<code>sonmal.hand</code>)와 낱말마다 해낸 횟수와 마지막으로 해낸 시각(<code>sonmal.learned.v1</code>)을 브라우저 저장소(<code>localStorage</code>)에 남깁니다. 다음에 열 때 이어서 연습하기 위한 것이며 운영자에게 보내지 않습니다.</p>
+    <p>배포 주소로 열면 사용 기록 분석이 브라우저를 구분하는 무작위 번호와 분석 설정을 같은 저장소의 <code>ph_…_posthog</code>에 남깁니다. 탭을 닫으면 지워지는 세션 저장소(<code>sessionStorage</code>)에도 지금 탭과 방문을 구분하는 <code>ph_…</code> 값을 잠깐 둡니다. 이 값들은 아래 사용 기록 분석에 쓰입니다. 쿠키는 쓰지 않습니다.</p>
     <h3>방문 통계</h3>
     <p>vercel.app 주소(getsonmal.vercel.app, 예전 주소 sonmal-chi.vercel.app)로 앱과 소개 페이지를 열면 방문 수를 세려고 Vercel Web Analytics를 불러옵니다. GitHub Pages 주소(aueoj.github.io/sonmal)에서는 불러오지 않습니다. 쿠키를 쓰지 않습니다.</p>
     <p>Vercel 안내에 따르면 언제 어느 페이지를 열었는지와 어디서 들어왔는지를 기록합니다. 페이지 주소 뒤에 붙은 값 일부도 남습니다. 국가와 지역, 기기 종류, 운영체제와 브라우저 판도 함께 기록합니다.</p>
     <p>방문자는 요청으로 만든 해시 값으로 구분하고 이 값은 24시간 뒤 버립니다. 운영자는 개인을 알아볼 수 없는 합계만 봅니다. 자세한 내용은 <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener">Vercel 안내</a>에 있습니다.</p>
+    <h3>사용 기록 분석</h3>
+    <p>앱, 소개 페이지, 이 안내를 aueoj.github.io/sonmal이나 vercel.app 주소로 열면 어떤 기능을 얼마나 쓰는지 세려고 PostHog를 불러옵니다. 브라우저마다 무작위로 만든 번호 하나로 구분하고 이름이나 연락처는 받지 않습니다. 2026년 11월 20일부터 보냅니다.</p>
+    <p>보내는 것은 방문한 페이지 주소, 들어온 사이트, 브라우저와 기기 종류, 화면 크기, 접속한 국가와 도시, 어느 버튼이나 링크를 눌렀는지, 그리고 기능을 쓴 기록입니다. 기능을 쓴 기록은 카메라를 켜고 끈 것(합성 손으로 둘러보는 중이었는지), 카메라가 막혔을 때의 오류 이름, 말하기를 시작한 것, 모드와 쓰는 손을 바꾼 것, 연습할 말을 고른 방법(말 고르기, 문장 목록, 입력, 말하기)과 어절 수, 낱말이나 지문자를 해낸 것(그림 없이 해냈는지), 문장을 끝까지 해낸 것(어절 수), 자유 모드에서 읽어 낸 것(낱말인지 지문자인지, 하나로 고르지 못했는지)입니다.</p>
+    <p>말하거나 입력한 문장, 지문자로 푼 글자, 자유 모드에서 읽은 낱말, 누른 버튼의 글자는 보내지 않습니다. 카메라 영상, 손과 얼굴 위치, 판정 점수도 보내지 않으며 화면 녹화도 하지 않습니다. 페이지 주소의 ? 와 # 뒤에 붙는 값은 잘라 내고 보냅니다. IP 주소는 국가와 도시를 알아내는 데만 쓰고 저장하지 않도록 설정했습니다. 기능을 고치고 쓰기 불편한 곳을 찾는 데만 씁니다.</p>
     <h3>문의 메일</h3>
     <p>문의를 보내시면 메일 주소와 내용을 답변하는 데만 씁니다.</p>
   </section>
@@ -93,12 +101,14 @@
       <li>운영자 서버에는 보관하는 개인정보가 없습니다.</li>
       <li>기기에 남기는 값은 브라우저에서 지울 때까지 그 기기에만 남습니다.</li>
       <li>방문 통계에서 방문자를 구분하는 값은 24시간 뒤 버려집니다. 합계 통계를 얼마나 보관하는지는 Vercel 요금제를 따릅니다.</li>
+      <li>사용 기록 분석으로 모은 기록은 모은 날부터 1년 동안 보관합니다.</li>
       <li>아래 업체가 접속하면서 받은 기록은 각 업체의 방침에 따라 보관됩니다.</li>
     </ul>
     <h3>파기 절차와 방법</h3>
     <ul class="points">
       <li>운영자 서버에 쌓아 두는 개인정보가 없어 따로 파기할 자료가 없습니다.</li>
       <li>방문 통계는 Vercel이 정한 기간이 지나면 Vercel이 지웁니다.</li>
+      <li>사용 기록 분석 기록은 모은 날부터 1년이 지나면 PostHog가 지웁니다. 그 전에 지우기를 원하시면 아래 권리 행사 방법으로 요청해 주세요.</li>
       <li>문의 메일은 처리를 마치면 메일함에서 지웁니다.</li>
       <li>기기에 남기는 값은 브라우저 설정에서 이 사이트의 데이터를 삭제하면 바로 지워집니다.</li>
     </ul>
@@ -106,7 +116,7 @@
 
   <section class="part" aria-labelledby="abroad">
     <h2 id="abroad">처리 위탁과 국외 이전</h2>
-    <p>Vercel의 방문 통계는 운영자를 대신해 처리하는 처리 위탁입니다. 사이트를 보내 주는 Vercel과 GitHub도 운영자가 맡긴 곳입니다. 나머지는 페이지가 파일을 내려받거나 브라우저가 음성 기능을 쓸 때 정보가 국외 업체로 전달되는 경우입니다. 업체 이름을 누르면 각 업체의 개인정보 처리방침을 볼 수 있습니다.</p>
+    <p>Vercel의 방문 통계와 PostHog의 사용 기록 분석은 운영자를 대신해 처리하는 처리 위탁입니다. 사이트를 보내 주는 Vercel과 GitHub도 운영자가 맡긴 곳입니다. 나머지는 페이지가 파일을 내려받거나 브라우저가 음성 기능을 쓸 때 정보가 국외 업체로 전달되는 경우입니다. 업체 이름을 누르면 각 업체의 개인정보 처리방침을 볼 수 있습니다.</p>
 
     <div class="vendors">
       <article class="vendor" aria-labelledby="v-vercel">
@@ -118,6 +128,18 @@
           <div><dt>시기와 방법</dt><dd>vercel.app 주소로 페이지를 열 때 인터넷으로 전송됩니다.</dd></div>
           <div><dt>보유 기간</dt><dd>방문자를 구분하는 값은 24시간입니다. 그 밖에는 Vercel 방침과 요금제를 따릅니다.</dd></div>
           <div><dt>거부 방법과 결과</dt><dd>aueoj.github.io/sonmal 주소로 열면 Vercel에 접속하지 않고 방문 통계도 불러오지 않습니다. 이때도 연습 기능은 모두 쓸 수 있습니다.</dd></div>
+        </dl>
+      </article>
+
+      <article class="vendor" aria-labelledby="v-posthog">
+        <h3 id="v-posthog"><a href="https://posthog.com/privacy" target="_blank" rel="noopener">PostHog, Inc.</a> <span class="where">(미국, 처리 위탁)</span></h3>
+        <dl class="facts">
+          <div><dt>연락처</dt><dd><a href="mailto:privacy@posthog.com">privacy@posthog.com</a></dd></div>
+          <div><dt>맡긴 일과 목적</dt><dd>사용 기록 분석(us.i.posthog.com, us-assets.i.posthog.com). 기능을 고치고 쓰기 불편한 곳을 찾는 데 씁니다.</dd></div>
+          <div><dt>이전 항목</dt><dd>위 ‘사용 기록 분석’에 적은 항목, 접속 IP와 브라우저 정보. IP 주소는 국가와 도시를 알아내는 데만 쓰고 저장하지 않도록 설정했습니다.</dd></div>
+          <div><dt>시기와 방법</dt><dd>배포 주소(aueoj.github.io/sonmal, vercel.app)로 페이지를 열거나 기능을 쓸 때마다 인터넷으로 미국 서버에 전송됩니다.</dd></div>
+          <div><dt>보유 기간</dt><dd>모은 날부터 1년</dd></div>
+          <div><dt>거부 방법과 결과</dt><dd>브라우저의 추적 방지나 광고 차단 기능으로 posthog.com 접속을 막으면 보내지 않습니다. 이때도 연습 기능은 모두 쓸 수 있습니다.</dd></div>
         </dl>
       </article>
 
@@ -195,14 +217,15 @@
     <p>개인정보에 관한 문의와 열람, 정정, 삭제, 처리 정지 요청은 <a href="mailto:yoonseul_ha@naver.com">yoonseul_ha@naver.com</a>으로 보내시면 됩니다. 요청을 받은 날부터 10일 안에 처리 결과를 알려 드립니다.</p>
     <p>법정대리인이나 위임을 받은 대리인도 같은 방법으로 권리를 행사할 수 있습니다.</p>
     <p>기기에 남기는 값은 브라우저 설정에서 이 사이트의 데이터를 삭제하면 지워집니다. 카메라와 마이크 권한도 브라우저 설정에서 언제든 거둘 수 있습니다.</p>
-    <p>위 업체가 받은 정보는 각 업체의 방침에 따라 그 업체에 요청할 수 있습니다.</p>
+    <p>사용 기록 분석 기록을 지우기를 원하시면 위 메일로 요청해 주세요. 브라우저 저장소의 <code>ph_…_posthog</code>에 담긴 분석 번호를 함께 알려 주시면 그 번호의 기록을 지웁니다.</p>
+    <p>그 밖에 위 업체가 받은 정보는 각 업체의 방침에 따라 그 업체에 요청할 수 있습니다.</p>
     <p>개인정보 침해로 도움이 필요하면 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118)나 개인정보분쟁조정위원회(kopico.go.kr)에 문의할 수 있습니다.</p>
   </section>
 
   <section class="part" aria-labelledby="owner">
     <h2 id="owner">보호책임자와 시행일</h2>
     <p>개인이 운영하는 서비스로, 운영자 본인(aueoj)이 개인정보 보호책임자를 맡습니다. 연락처는 <a href="mailto:yoonseul_ha@naver.com">yoonseul_ha@naver.com</a>입니다.</p>
-    <p>이 안내는 2026년 11월 10일부터 시행합니다. 내용이 바뀌면 이 페이지에 새 시행일과 함께 알립니다.</p>
+    <p>이 안내는 2026년 11월 20일부터 시행합니다. 2026년 11월 10일 판에 사용 기록 분석(PostHog)을 더했습니다. 내용이 바뀌면 이 페이지에 새 시행일과 함께 알립니다.</p>
   </section>
 </main>
 
@@ -222,5 +245,7 @@
     <p class="foot-note">개인 학습용으로만 쓸 수 있습니다. 복제·수정·재배포 금지.</p>
   </div>
 </footer>
+<!-- 사용 기록 분석. 앱과 같은 설정으로 페이지뷰와 링크 클릭만 센다(배포 주소에서만) -->
+<script type="module" src="js/track.js"></script>
 </body>
 </html>
